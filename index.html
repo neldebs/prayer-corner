@@ -4,6 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Orthodox Daily Reading — OCA Mobile NFC Router</title>
+  <style>
+    html.redirecting body { display: none !important; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var goTarget = params.get("go");
+        if (goTarget === "oca" || goTarget === "oca-day" || goTarget === "oca-1" || goTarget === "oca-2") {
+          document.documentElement.classList.add("redirecting");
+          var now = new Date();
+          var yyyy = now.getFullYear();
+          var mm = String(now.getMonth() + 1).padStart(2, "0");
+          var dd = String(now.getDate()).padStart(2, "0");
+          var base = "https://www.oca.org/readings/daily/" + yyyy + "/" + mm + "/" + dd;
+          var target = base;
+          if (goTarget === "oca-2") target = base + "/2";
+          else if (goTarget === "oca-1") target = base + "/1";
+          window.location.replace(target);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
@@ -167,19 +190,6 @@
     document.getElementById("oca-day-link").href = ocaDayUrl;
     document.getElementById("oca-epistle-link").href = ocaEpistleUrl;
     document.getElementById("oca-gospel-link").href = ocaGospelUrl;
-
-    // If launched with ?go=... from a real NFC tap, redirect immediately
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const goTarget = params.get("go");
-      if (goTarget === "oca" || goTarget === "oca-day") {
-        window.location.replace(ocaDayUrl);
-      } else if (goTarget === "oca-2") {
-        window.location.replace(ocaGospelUrl);
-      } else if (goTarget === "oca-1") {
-        window.location.replace(ocaEpistleUrl);
-      }
-    } catch (e) {}
 
     const VIEWS = {
       "oca-day": {
