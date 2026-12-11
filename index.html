@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orthodox Daily Reading — OCA Mobile NFC Router</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #faf6ef;
+      color: #2c2219;
+    }
+    .font-serif-title {
+      font-family: 'Cinzel', serif;
+    }
+    .font-reading {
+      font-family: 'Lora', serif;
+    }
+    .token-btn.active {
+      background-color: #7a2323;
+      color: #fdf9f2;
+      border-color: #c89b3c;
+      box-shadow: 0 4px 12px rgba(122, 35, 35, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center px-4 py-6 sm:py-10">
+
+  <div class="w-full max-w-xl">
+    <!-- Header -->
+    <header class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#7a2323] text-[#f5d78e] mb-3 shadow-md">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="5" y1="11" x2="19" y2="11" />
+          <line x1="8" y1="17" x2="16" y2="15" />
+        </svg>
+      </div>
+      <h1 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#5c1a1a] tracking-wide">
+        Daily Reading NFC Router
+      </h1>
+      <p class="text-sm text-[#6b5a48] mt-1">
+        Builds today's OCA reading URL using your local AEDT clock.
+      </p>
+    </header>
+
+    <!-- Local Date Status Pill -->
+    <div class="mb-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+      <span class="px-3 py-1.5 rounded-full bg-[#eef6f0] text-[#22543d] border border-[#b7dfc5] font-medium">
+        Local Device Date: <strong id="local-date-display">Loading...</strong>
+      </span>
+      <span class="px-3 py-1.5 rounded-full bg-[#fdf3dc] text-[#8a6518] border border-[#ebd49c] font-medium" id="tz-display">
+        Timezone: Local
+      </span>
+    </div>
+
+    <!-- Simulated NFC Token Selector -->
+    <section aria-label="Simulate NFC Tap" class="mb-6">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#8c755c] mb-2 text-center">
+        Choose NFC Token Behavior
+      </div>
+      <div id="token-grid" class="grid grid-cols-3 gap-2.5">
+        <button data-token="oca-day" class="token-btn px-3 py-3 rounded-xl border border-[#e3d7c3] bg-white text-sm font-medium text-[#3e3022] hover:border-[#c89b3c] transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="text-lg" aria-hidden="true">⚡</span>
+          <span>Auto → Day Page</span>
+        </button>
+        <button data-token="oca-gospel" class="token-btn px-3 py-3 rounded-xl border border-[#e3d7c3] bg-white text-sm font-medium text-[#3e3022] hover:border-[#c89b3c] transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="text-lg" aria-hidden="true">📖</span>
+          <span>Auto → /2 (Gospel)</span>
+        </button>
+        <button data-token="oca-epistle" class="token-btn px-3 py-3 rounded-xl border border-[#e3d7c3] bg-white text-sm font-medium text-[#3e3022] hover:border-[#c89b3c] transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="text-lg" aria-hidden="true">📜</span>
+          <span>Auto → /1 (Epistle)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Card -->
+    <main class="bg-white rounded-2xl border border-[#e6dac6] shadow-sm p-6 sm:p-8">
+      <div class="flex items-center justify-between gap-3 border-b border-[#f0e7d8] pb-4 mb-5">
+        <div>
+          <span id="token-badge" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#fdf3dc] text-[#8a6518] border border-[#ebd49c]">
+            OCA Daily Readings
+          </span>
+          <h2 id="reading-title" class="font-serif-title text-xl sm:text-2xl font-bold text-[#4a1515] mt-1.5">
+            Auto-Redirect → Day Overview
+          </h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="font-down" title="Decrease text size" class="w-8 h-8 rounded-lg border border-[#e3d7c3] text-sm font-semibold text-[#5c4b3a] hover:bg-[#faf6ef] cursor-pointer">
+            A-
+          </button>
+          <button id="font-up" title="Increase text size" class="w-8 h-8 rounded-lg border border-[#e3d7c3] text-sm font-semibold text-[#5c4b3a] hover:bg-[#faf6ef] cursor-pointer">
+            A+
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Content -->
+      <div id="reading-body" class="font-reading text-[#2c2219] leading-relaxed space-y-4 text-base sm:text-lg">
+      </div>
+
+      <!-- Direct Live OCA Links -->
+      <div class="mt-6 pt-5 border-t border-[#f0e7d8] flex flex-col gap-2.5">
+        <a id="oca-day-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="text-center px-4 py-3 rounded-xl bg-[#7a2323] text-white text-sm font-semibold shadow hover:bg-[#611a1a] transition">
+          Open Today's Day Overview (Epistle + Gospel) ↗
+        </a>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <a id="oca-epistle-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-4 py-3 rounded-xl border border-[#c89b3c] bg-[#fdf9f2] text-[#5c1a1a] text-sm font-semibold hover:bg-[#f7ebd2] transition">
+            Reading /1 (Epistle) ↗
+          </a>
+          <a id="oca-gospel-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-4 py-3 rounded-xl border border-[#d6c6ad] bg-white text-[#4a3b2c] text-sm font-semibold hover:bg-[#faf6ef] transition">
+            Reading /2 (Gospel) ↗
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <!-- NFC Tag URL Preview -->
+    <footer class="mt-5 bg-[#f4ede1] rounded-xl border border-[#e3d7c3] p-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-[#6b5a48]" id="nfc-label">
+            Write this URL onto your NFC sticker:
+          </div>
+          <code id="nfc-url" class="block text-xs text-[#4a1515] break-all mt-0.5 font-mono">
+            ?go=oca
+          </code>
+        </div>
+        <button id="copy-url-btn" class="shrink-0 px-3.5 py-2 rounded-lg bg-white border border-[#d6c6ad] text-xs font-semibold text-[#4a1515] hover:bg-[#faf6ef] transition cursor-pointer">
+          Copy URL
+        </button>
+      </div>
+      <div id="copy-toast" class="hidden text-xs text-[#2d6a4f] font-medium mt-2">
+        Copied! Write this URL to your NFC sticker with NFC Tools.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+
+    const ocaDayUrl = `https://www.oca.org/readings/daily/${yyyy}/${mm}/${dd}`;
+    const ocaEpistleUrl = `${ocaDayUrl}/1`;
+    const ocaGospelUrl = `${ocaDayUrl}/2`;
+
+    const formattedDate = now.toLocaleDateString(undefined, {
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+    let tzName = "Local Time";
+    try {
+      tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local Time";
+    } catch (e) {}
+
+    document.getElementById("local-date-display").textContent = formattedDate;
+    document.getElementById("tz-display").textContent = tzName;
+
+    document.getElementById("oca-day-link").href = ocaDayUrl;
+    document.getElementById("oca-epistle-link").href = ocaEpistleUrl;
+    document.getElementById("oca-gospel-link").href = ocaGospelUrl;
+
+    // If launched with ?go=... from a real NFC tap, redirect immediately
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const goTarget = params.get("go");
+      if (goTarget === "oca" || goTarget === "oca-day") {
+        window.location.replace(ocaDayUrl);
+      } else if (goTarget === "oca-2") {
+        window.location.replace(ocaGospelUrl);
+      } else if (goTarget === "oca-1") {
+        window.location.replace(ocaEpistleUrl);
+      }
+    } catch (e) {}
+
+    const VIEWS = {
+      "oca-day": {
+        badge: "Instant Redirect (AEDT Safe)",
+        title: "Auto-Redirect → Day Overview",
+        nfcLabel: "Recommended NFC sticker URL (opens today's Epistle & Gospel page):",
+        nfcPath: "?go=oca",
+        blocks: [
+          {
+            type: "note",
+            text: "When you tap your NFC token in the Australian morning, this router reads your phone's local AEDT date and forwards straight to today's OCA Day Overview so you can pick Epistle or Gospel on one page:"
+          },
+          {
+            type: "callout",
+            label: "Target Today",
+            text: ocaDayUrl
+          }
+        ]
+      },
+      "oca-gospel": {
+        badge: "Instant Redirect (AEDT Safe)",
+        title: "Auto-Redirect → Reading /2",
+        nfcLabel: "Write this URL to jump straight to /2 (Gospel):",
+        nfcPath: "?go=oca-2",
+        blocks: [
+          {
+            type: "note",
+            text: "Using ?go=oca-2 on your NFC sticker forwards straight to today's Gospel reading:"
+          },
+          {
+            type: "callout",
+            label: "Target Today",
+            text: ocaGospelUrl
+          }
+        ]
+      },
+      "oca-epistle": {
+        badge: "Instant Redirect (AEDT Safe)",
+        title: "Auto-Redirect → Reading /1",
+        nfcLabel: "Write this URL to jump straight to /1 (Epistle):",
+        nfcPath: "?go=oca-1",
+        blocks: [
+          {
+            type: "note",
+            text: "Using ?go=oca-1 on your NFC sticker forwards straight to today's Epistle reading:"
+          },
+          {
+            type: "callout",
+            label: "Target Today",
+            text: ocaEpistleUrl
+          }
+        ]
+      }
+    };
+
+    let currentToken = "oca-day";
+    let fontSizeIndex = 1;
+    const fontClasses = ["text-sm sm:text-base", "text-base sm:text-lg", "text-lg sm:text-xl"];
+
+    const tokenButtons = document.querySelectorAll(".token-btn");
+    const readingTitle = document.getElementById("reading-title");
+    const tokenBadge = document.getElementById("token-badge");
+    const readingBody = document.getElementById("reading-body");
+    const nfcLabelEl = document.getElementById("nfc-label");
+    const nfcUrlEl = document.getElementById("nfc-url");
+    const copyToast = document.getElementById("copy-toast");
+
+    function getTokenFromURL() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const t = params.get("token");
+        if (t && VIEWS[t]) return t;
+      } catch (e) {}
+      return "oca-day";
+    }
+
+    function renderToken(tokenKey, updateHistory = false) {
+      if (!VIEWS[tokenKey]) tokenKey = "oca-day";
+      currentToken = tokenKey;
+      const data = VIEWS[tokenKey];
+
+      tokenButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.token === tokenKey);
+      });
+
+      readingTitle.textContent = data.title;
+      tokenBadge.textContent = data.badge;
+      nfcLabelEl.textContent = data.nfcLabel;
+
+      readingBody.className = `font-reading text-[#2c2219] leading-relaxed space-y-4 ${fontClasses[fontSizeIndex]}`;
+      readingBody.innerHTML = data.blocks.map((block) => {
+        if (block.type === "callout") {
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-3.5 rounded-xl bg-[#faf6ef] border border-[#e6dac6]">
+              <span class="text-xs font-sans font-semibold uppercase tracking-wider text-[#8a6518]">${block.label}</span>
+              <span class="font-mono text-xs sm:text-sm font-semibold text-[#4a1515] break-all">${block.text}</span>
+            </div>
+          `;
+        }
+        return `<p class="text-[#4a3b2c]">${block.text}</p>`;
+      }).join("");
+
+      const base = window.location.href.split("?")[0];
+      nfcUrlEl.textContent = base.startsWith("http")
+        ? `${base}${data.nfcPath}`
+        : `https://your-site.github.io/prayer-corner/${data.nfcPath}`;
+
+      copyToast.classList.add("hidden");
+
+      if (updateHistory && window.history && window.history.replaceState) {
+        try {
+          window.history.replaceState(null, "", `?token=${tokenKey}`);
+        } catch (e) {}
+      }
+    }
+
+    tokenButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        renderToken(btn.dataset.token, true);
+      });
+    });
+
+    document.getElementById("font-up").addEventListener("click", () => {
+      if (fontSizeIndex < fontClasses.length - 1) {
+        fontSizeIndex++;
+        renderToken(currentToken, false);
+      }
+    });
+
+    document.getElementById("font-down").addEventListener("click", () => {
+      if (fontSizeIndex > 0) {
+        fontSizeIndex--;
+        renderToken(currentToken, false);
+      }
+    });
+
+    document.getElementById("copy-url-btn").addEventListener("click", () => {
+      const text = nfcUrlEl.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          copyToast.classList.remove("hidden");
+        }).catch(() => {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        copyToast.classList.remove("hidden");
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    renderToken(getTokenFromURL(), false);
+  </script>
+</body>
+</html>
