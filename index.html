@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orthodox Daily Reading — OCA Mobile NFC Router</title>
+  <title>Orthodox Daily Reading — Antiochian & OCA NFC Router</title>
   <style>
     html.redirecting body { display: none !important; }
   </style>
@@ -12,17 +12,26 @@
       try {
         var params = new URLSearchParams(window.location.search);
         var goTarget = params.get("go");
-        if (goTarget === "oca" || goTarget === "oca-day" || goTarget === "oca-1" || goTarget === "oca-2") {
+        if (goTarget === "antiochian" || goTarget === "liturgicday" || goTarget === "oca" || goTarget === "oca-day" || goTarget === "oca-1" || goTarget === "oca-2") {
           document.documentElement.classList.add("redirecting");
           var now = new Date();
           var yyyy = now.getFullYear();
           var mm = String(now.getMonth() + 1).padStart(2, "0");
           var dd = String(now.getDate()).padStart(2, "0");
-          var base = "https://www.oca.org/readings/daily/" + yyyy + "/" + mm + "/" + dd;
-          var target = base;
-          if (goTarget === "oca-2") target = base + "/2";
-          else if (goTarget === "oca-1") target = base + "/1";
-          window.location.replace(target);
+
+          if (goTarget === "antiochian" || goTarget === "liturgicday") {
+            var anchor = new Date(2026, 11, 13); // Dec 13, 2026 = 4766
+            var localMidnight = new Date(yyyy, now.getMonth(), now.getDate());
+            var diffDays = Math.round((localMidnight - anchor) / 86400000);
+            var liturgicId = 4766 + diffDays;
+            window.location.replace("https://www.antiochian.org/liturgicday/" + liturgicId);
+          } else {
+            var base = "https://www.oca.org/readings/daily/" + yyyy + "/" + mm + "/" + dd;
+            var target = base;
+            if (goTarget === "oca-2") target = base + "/2";
+            else if (goTarget === "oca-1") target = base + "/1";
+            window.location.replace(target);
+          }
         }
       } catch (e) {}
     })();
@@ -66,7 +75,7 @@
         Daily Reading NFC Router
       </h1>
       <p class="text-sm text-[#6b5a48] mt-1">
-        Builds today's OCA reading URL using your local AEDT clock.
+        Builds today's Antiochian or OCA URL using your local AEDT clock.
       </p>
     </header>
 
@@ -85,10 +94,14 @@
       <div class="text-xs font-semibold uppercase tracking-wider text-[#8c755c] mb-2 text-center">
         Choose NFC Token Behavior
       </div>
-      <div id="token-grid" class="grid grid-cols-3 gap-2.5">
+      <div id="token-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button data-token="antiochian" class="token-btn px-3 py-3 rounded-xl border border-[#e3d7c3] bg-white text-sm font-medium text-[#3e3022] hover:border-[#c89b3c] transition flex flex-col items-center gap-1 cursor-pointer">
+          <span class="text-lg" aria-hidden="true">⛪</span>
+          <span>Auto → Antiochian</span>
+        </button>
         <button data-token="oca-day" class="token-btn px-3 py-3 rounded-xl border border-[#e3d7c3] bg-white text-sm font-medium text-[#3e3022] hover:border-[#c89b3c] transition flex flex-col items-center gap-1 cursor-pointer">
           <span class="text-lg" aria-hidden="true">⚡</span>
-          <span>Auto → Day Page</span>
+          <span>Auto → OCA Day</span>
         </button>
         <button data-token="oca-gospel" class="token-btn px-3 py-3 rounded-xl border border-[#e3d7c3] bg-white text-sm font-medium text-[#3e3022] hover:border-[#c89b3c] transition flex flex-col items-center gap-1 cursor-pointer">
           <span class="text-lg" aria-hidden="true">📖</span>
@@ -106,10 +119,10 @@
       <div class="flex items-center justify-between gap-3 border-b border-[#f0e7d8] pb-4 mb-5">
         <div>
           <span id="token-badge" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#fdf3dc] text-[#8a6518] border border-[#ebd49c]">
-            OCA Daily Readings
+            Antiochian LiturgicDay
           </span>
           <h2 id="reading-title" class="font-serif-title text-xl sm:text-2xl font-bold text-[#4a1515] mt-1.5">
-            Auto-Redirect → Day Overview
+            Auto-Redirect → Antiochian
           </h2>
         </div>
         <div class="flex items-center gap-1.5">
@@ -126,17 +139,20 @@
       <div id="reading-body" class="font-reading text-[#2c2219] leading-relaxed space-y-4 text-base sm:text-lg">
       </div>
 
-      <!-- Direct Live OCA Links -->
+      <!-- Direct Live Links -->
       <div class="mt-6 pt-5 border-t border-[#f0e7d8] flex flex-col gap-2.5">
-        <a id="oca-day-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="text-center px-4 py-3 rounded-xl bg-[#7a2323] text-white text-sm font-semibold shadow hover:bg-[#611a1a] transition">
-          Open Today's Day Overview (Epistle + Gospel) ↗
+        <a id="antiochian-link" href="https://www.antiochian.org/liturgicday" target="_blank" rel="noopener noreferrer" class="text-center px-4 py-3 rounded-xl bg-[#7a2323] text-white text-sm font-semibold shadow hover:bg-[#611a1a] transition">
+          Open Today on Antiochian LiturgicDay ↗
+        </a>
+        <a id="oca-day-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="text-center px-4 py-3 rounded-xl border border-[#c89b3c] bg-[#fdf9f2] text-[#5c1a1a] text-sm font-semibold hover:bg-[#f7ebd2] transition">
+          Open Today's OCA Day Overview ↗
         </a>
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <a id="oca-epistle-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-4 py-3 rounded-xl border border-[#c89b3c] bg-[#fdf9f2] text-[#5c1a1a] text-sm font-semibold hover:bg-[#f7ebd2] transition">
-            Reading /1 (Epistle) ↗
+          <a id="oca-epistle-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-4 py-3 rounded-xl border border-[#d6c6ad] bg-white text-[#4a3b2c] text-sm font-semibold hover:bg-[#faf6ef] transition">
+            OCA /1 (Epistle) ↗
           </a>
           <a id="oca-gospel-link" href="https://www.oca.org/readings" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-4 py-3 rounded-xl border border-[#d6c6ad] bg-white text-[#4a3b2c] text-sm font-semibold hover:bg-[#faf6ef] transition">
-            Reading /2 (Gospel) ↗
+            OCA /2 (Gospel) ↗
           </a>
         </div>
       </div>
@@ -150,7 +166,7 @@
             Write this URL onto your NFC sticker:
           </div>
           <code id="nfc-url" class="block text-xs text-[#4a1515] break-all mt-0.5 font-mono">
-            ?go=oca
+            ?go=antiochian
           </code>
         </div>
         <button id="copy-url-btn" class="shrink-0 px-3.5 py-2 rounded-lg bg-white border border-[#d6c6ad] text-xs font-semibold text-[#4a1515] hover:bg-[#faf6ef] transition cursor-pointer">
@@ -168,6 +184,12 @@
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, "0");
     const dd = String(now.getDate()).padStart(2, "0");
+
+    const anchorDate = new Date(2026, 11, 13); // Dec 13, 2026 = ID 4766
+    const localMidnight = new Date(yyyy, now.getMonth(), now.getDate());
+    const diffDays = Math.round((localMidnight - anchorDate) / 86400000);
+    const liturgicId = 4766 + diffDays;
+    const antiochianTodayUrl = `https://www.antiochian.org/liturgicday/${liturgicId}`;
 
     const ocaDayUrl = `https://www.oca.org/readings/daily/${yyyy}/${mm}/${dd}`;
     const ocaEpistleUrl = `${ocaDayUrl}/1`;
@@ -187,20 +209,38 @@
     document.getElementById("local-date-display").textContent = formattedDate;
     document.getElementById("tz-display").textContent = tzName;
 
+    document.getElementById("antiochian-link").href = antiochianTodayUrl;
     document.getElementById("oca-day-link").href = ocaDayUrl;
     document.getElementById("oca-epistle-link").href = ocaEpistleUrl;
     document.getElementById("oca-gospel-link").href = ocaGospelUrl;
 
     const VIEWS = {
+      antiochian: {
+        badge: "Instant Redirect (AEDT Safe)",
+        title: "Auto-Redirect → Antiochian",
+        nfcLabel: "Write this URL onto your NFC sticker for Antiochian LiturgicDay:",
+        nfcPath: "?go=antiochian",
+        blocks: [
+          {
+            type: "note",
+            text: "Antiochian's liturgicday page increments its ID by 1 each day (Dec 13, 2026 = 4766). This router calculates today's ID from your phone's local AEDT date and jumps straight there:"
+          },
+          {
+            type: "callout",
+            label: "Target Today",
+            text: antiochianTodayUrl
+          }
+        ]
+      },
       "oca-day": {
         badge: "Instant Redirect (AEDT Safe)",
-        title: "Auto-Redirect → Day Overview",
-        nfcLabel: "Recommended NFC sticker URL (opens today's Epistle & Gospel page):",
+        title: "Auto-Redirect → OCA Day",
+        nfcLabel: "Write this URL onto your NFC sticker for OCA Day Overview:",
         nfcPath: "?go=oca",
         blocks: [
           {
             type: "note",
-            text: "When you tap your NFC token in the Australian morning, this router reads your phone's local AEDT date and forwards straight to today's OCA Day Overview so you can pick Epistle or Gospel on one page:"
+            text: "Forwards straight to today's OCA Day Overview so you can pick Epistle or Gospel on one page:"
           },
           {
             type: "callout",
@@ -212,7 +252,7 @@
       "oca-gospel": {
         badge: "Instant Redirect (AEDT Safe)",
         title: "Auto-Redirect → Reading /2",
-        nfcLabel: "Write this URL to jump straight to /2 (Gospel):",
+        nfcLabel: "Write this URL to jump straight to OCA /2 (Gospel):",
         nfcPath: "?go=oca-2",
         blocks: [
           {
@@ -229,7 +269,7 @@
       "oca-epistle": {
         badge: "Instant Redirect (AEDT Safe)",
         title: "Auto-Redirect → Reading /1",
-        nfcLabel: "Write this URL to jump straight to /1 (Epistle):",
+        nfcLabel: "Write this URL to jump straight to OCA /1 (Epistle):",
         nfcPath: "?go=oca-1",
         blocks: [
           {
@@ -245,7 +285,7 @@
       }
     };
 
-    let currentToken = "oca-day";
+    let currentToken = "antiochian";
     let fontSizeIndex = 1;
     const fontClasses = ["text-sm sm:text-base", "text-base sm:text-lg", "text-lg sm:text-xl"];
 
@@ -263,11 +303,11 @@
         const t = params.get("token");
         if (t && VIEWS[t]) return t;
       } catch (e) {}
-      return "oca-day";
+      return "antiochian";
     }
 
     function renderToken(tokenKey, updateHistory = false) {
-      if (!VIEWS[tokenKey]) tokenKey = "oca-day";
+      if (!VIEWS[tokenKey]) tokenKey = "antiochian";
       currentToken = tokenKey;
       const data = VIEWS[tokenKey];
 
@@ -295,7 +335,7 @@
       const base = window.location.href.split("?")[0];
       nfcUrlEl.textContent = base.startsWith("http")
         ? `${base}${data.nfcPath}`
-        : `https://your-site.github.io/prayer-corner/${data.nfcPath}`;
+        : `https://neldebs.github.io/prayer-corner/${data.nfcPath}`;
 
       copyToast.classList.add("hidden");
 
